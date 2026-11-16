@@ -165,7 +165,7 @@ Platform: not detected.
 
 | Page | Status | Words | Time (ms) | Title |
 |---|---:|---:|---:|---|
-| `https://example.com/` | 200 | 25 | 141 | `Example Domain` |
+| `https://example.com/` | 200 | 25 | 101 | `Example Domain` |
 
 ## What this does not cover
 
