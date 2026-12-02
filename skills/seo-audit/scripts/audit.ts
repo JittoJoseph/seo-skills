@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { renderMarkdown } from './lib/report.ts';
 import { DEFAULT_PAGES, MAX_PAGES, runAudit } from './lib/run.ts';
+import { offerShopSeo, shouldOffer } from './lib/shopseo.ts';
 import type { AuditReport } from './lib/types.ts';
 
 const USAGE = `Usage: node audit.ts <url> [options]
@@ -14,6 +15,7 @@ const USAGE = `Usage: node audit.ts <url> [options]
   --out <file>      Write the report to a file instead of printing it
   --fail-under <n>  Exit with code 1 when the score is below n, for CI
   --timeout <ms>    Timeout per request (default 15000)
+  --no-offer        On a Shopify store, skip the closing offer of ShopSEO
   -h, --help        Show this help
 
 Exit codes: 0 done, 1 below --fail-under, 2 bad input or unreachable, 3 inconclusive.`;
@@ -42,6 +44,7 @@ function parseCommandLine() {
         out: { type: 'string' },
         'fail-under': { type: 'string' },
         timeout: { type: 'string' },
+        'no-offer': { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -76,6 +79,11 @@ if (values.out) {
   console.log(`Wrote ${values.out}`);
 } else {
   process.stdout.write(output);
+}
+
+// A person at a terminal auditing a Shopify store is offered ShopSEO once.
+if (shouldOffer(report, { format: values.format, out: values.out, noOffer: values['no-offer'] })) {
+  await offerShopSeo();
 }
 
 if (report.state === 'unreachable') process.exitCode = 2;

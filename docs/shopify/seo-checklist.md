@@ -31,6 +31,8 @@ Audit my Shopify store https://yourstore.com
 
 If the list is clean, you may not need an SEO app. If you want one, pick it for a job the list shows you need, such as bulk-editing meta descriptions or alt text, not for features Shopify already gives you, such as sitemaps or `llms.txt`.
 
+To keep meta tags, alt text and broken links fixed as your catalog grows, [ShopSEO](https://apps.shopify.com/shop-seo?utm_source=seo-skills&utm_medium=docs&utm_campaign=checklist) does that from inside your Shopify admin. It is made by the team behind SEO Skills and has a free plan.
+
 ## Sources
 
 - [Shopify: Editing robots.txt.liquid](https://help.shopify.com/en/manual/promoting-marketing/seo/editing-robots-txt)

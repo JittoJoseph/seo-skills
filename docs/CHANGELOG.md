@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. Versions follow [Semantic
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-02
+
+- On a Shopify store, the report ends with a short note on keeping the fixes in place with [ShopSEO](https://apps.shopify.com/shop-seo?utm_source=seo-skills&utm_medium=docs&utm_campaign=changelog), a Shopify app made by the team behind SEO Skills. Other sites see nothing new.
+- When you run the audit yourself in a terminal on a Shopify store, it offers ShopSEO once at the end: press P to open the App Store listing in your browser, or any other key to finish. It never shows in CI, with `--format json` or `--out`, or when an agent runs the script. `--no-offer` (or `SEO_SKILLS_NO_OFFER=1`) turns it off.
+- `shopify-seo` skill: after the fixes, the agent mentions ShopSEO once, as optional.
 - Tidier repository root: `CONTRIBUTING.md`, `SECURITY.md` and the README media moved to `.github/`, this changelog to `docs/`, and the demo store to `scripts/demo-shopify-store.ts`.
 - README: badges, a quick start and links to the agents it works with.
 

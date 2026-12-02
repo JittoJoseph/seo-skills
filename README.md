@@ -16,6 +16,7 @@
   <a href="#install"><img src="https://img.shields.io/badge/Codex-1c2420?style=for-the-badge" alt="Works with Codex"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Cursor-1c2420?style=for-the-badge" alt="Works with Cursor"></a>
   <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Agent_Skills-1c2420?style=for-the-badge" alt="Built on the Agent Skills format"></a>
+  <a href="https://apps.shopify.com/shop-seo?utm_source=seo-skills&utm_medium=readme&utm_campaign=badge"><img src="https://img.shields.io/badge/ShopSEO-Shopify_App_Store-95bf47?style=for-the-badge&labelColor=1c2420&logo=shopify&logoColor=white" alt="ShopSEO on the Shopify App Store"></a>
 </p>
 
 <p align="center">
@@ -27,6 +28,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#for-shopify-stores">Shopify</a> ·
   <a href="#see-it-work">Demo</a> ·
+  <a href="#keep-it-fixed-with-shopseo">ShopSEO</a> ·
   <a href="#install">Install</a> ·
   <a href="#what-it-catches">What it catches</a> ·
   <a href="#how-the-score-works">Scoring</a> ·
@@ -98,6 +100,20 @@ We built a demo store the way many Shopify stores are set up: a Dawn-style theme
 
 These are real results, showing the top five fixes. The worst one is invisible in a browser: the schema app adds the product's price and stock with JavaScript, so crawlers that read only the HTML never see them. The full report also explains why each finding matters and how to fix it. The store's code is in [scripts/demo-shopify-store.ts](scripts/demo-shopify-store.ts), so you can run the same audit yourself. See a [complete example report](docs/example-report.md), which a workflow keeps up to date.
 
+## Keep it fixed with ShopSEO
+
+An audit is a snapshot. New products arrive without meta descriptions, photos without alt text, and links break when products are removed. **[ShopSEO](https://apps.shopify.com/shop-seo?utm_source=seo-skills&utm_medium=readme&utm_campaign=section)** keeps that work done from inside your Shopify admin:
+
+- Writes meta titles and descriptions across your whole catalog, and keeps new products covered
+- Adds image alt text and fixes broken links
+- Tracks your SEO score over time, so you see a problem before Google does
+
+It is a Shopify app made by the team behind SEO Skills, with a free plan. The audit stays free and works without it.
+
+<p>
+  <a href="https://apps.shopify.com/shop-seo?utm_source=seo-skills&utm_medium=readme&utm_campaign=section"><b>Get ShopSEO on the Shopify App Store</b></a>
+</p>
+
 ## Install
 
 **Claude Code**
@@ -142,6 +158,8 @@ It works on a local dev server too, and it doesn't need an agent:
 ```bash
 node skills/seo-audit/scripts/audit.ts http://localhost:3000
 ```
+
+When you run it yourself on a Shopify store, the end of the report offers ShopSEO once: press **P** to open its App Store listing in your browser, or any other key to finish. It never appears for other sites, in CI, with `--format json` or `--out`, or when an agent runs the script. Add `--no-offer` to skip it.
 
 ## What it catches
 
@@ -213,7 +231,7 @@ Yes. SEO Skills is MIT licensed and runs inside Claude Code, Codex, Cursor and o
 No. It audits the public storefront. Your agent then gives you the admin steps or the theme change for each fix. If your theme code is in your project, it can make the theme changes after you agree.
 
 **Do I still need a Shopify SEO app?**
-Maybe not. Shopify already makes your sitemap, canonical tags, robots.txt and `llms.txt`. Run the audit first, then pick an app only for a job it shows you need, such as bulk-editing meta descriptions. See the [checklist](docs/shopify/seo-checklist.md).
+Maybe not. Shopify already makes your sitemap, canonical tags, robots.txt and `llms.txt`. Run the audit first, then pick an app only for a job it shows you need, such as bulk-editing meta descriptions. See the [checklist](docs/shopify/seo-checklist.md). If you want that work kept up automatically, [ShopSEO](https://apps.shopify.com/shop-seo?utm_source=seo-skills&utm_medium=readme&utm_campaign=faq) is the app we make for it.
 
 **How do I get my Shopify store into ChatGPT answers?**
 Check that your store is eligible for Shopify Catalog, that AI search crawlers can read your pages, and that your product data is in the HTML. Then build a prompt map to find the questions shoppers ask that your pages don't answer. See [ChatGPT visibility](docs/shopify/chatgpt-visibility.md).

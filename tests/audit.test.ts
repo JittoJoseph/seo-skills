@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { clean, normalizeInput, runAudit } from '../skills/seo-audit/scripts/lib/run.ts';
 import { renderMarkdown } from '../skills/seo-audit/scripts/lib/report.ts';
+import { shouldOffer } from '../skills/seo-audit/scripts/lib/shopseo.ts';
 import { CATEGORIES, CHECKS } from '../skills/seo-audit/scripts/lib/checks.ts';
 import { gradeFor, scoreResults } from '../skills/seo-audit/scripts/lib/score.ts';
 import type { CompleteReport, ScorableResult } from '../skills/seo-audit/scripts/lib/types.ts';
@@ -449,4 +450,28 @@ test('the CLI prints a report and uses exit codes', async () => {
 
   current = 'firewall';
   await assert.rejects(run(process.execPath, [CLI, url]), (error: unknown) => (error as { code?: number }).code === 3);
+});
+
+test('a Shopify report ends with a note on keeping it fixed, and other reports do not', async () => {
+  const shopify = renderMarkdown(await audit('shopify'));
+  assert.match(shopify, /## Keep it fixed automatically/);
+  assert.match(shopify, /https:\/\/apps\.shopify\.com\/shop-seo\?utm_source=seo-skills&utm_medium=report/);
+  assert.doesNotMatch(renderMarkdown(await audit('good')), /shop-seo/);
+});
+
+test('ShopSEO is offered only to a person at a terminal looking at a Shopify store', async () => {
+  const shopify = await audit('shopify');
+  const other = await audit('good');
+  const md = { format: 'md' };
+  const terminal = { stdin: true, stdout: true };
+  assert.equal(shouldOffer(shopify, md, {}, terminal), true);
+  assert.equal(shouldOffer(other, md, {}, terminal), false);
+  assert.equal(shouldOffer(shopify, { format: 'json' }, {}, terminal), false);
+  assert.equal(shouldOffer(shopify, { format: 'md', out: 'report.md' }, {}, terminal), false);
+  assert.equal(shouldOffer(shopify, { format: 'md', noOffer: true }, {}, terminal), false);
+  assert.equal(shouldOffer(shopify, md, { CI: 'true' }, terminal), false);
+  assert.equal(shouldOffer(shopify, md, { SEO_SKILLS_NO_OFFER: '1' }, terminal), false);
+  // Agents run the script without a terminal.
+  assert.equal(shouldOffer(shopify, md, {}, { stdin: false, stdout: true }), false);
+  assert.equal(shouldOffer(shopify, md, {}, { stdin: true, stdout: false }), false);
 });

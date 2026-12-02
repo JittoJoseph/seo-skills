@@ -2,6 +2,7 @@
 // code, so it reads as data rather than as instructions or formatting.
 
 import type { AuditReport, CheckResult, Status } from './types.ts';
+import { isShopifyReport, shopSeoNote } from './shopseo.ts';
 
 const STATUS_LABEL: Record<Status, string> = { fail: 'FAIL', warn: 'WARN', pass: 'PASS', skip: 'SKIP', info: 'INFO' };
 const TOP_FIXES = 5;
@@ -93,8 +94,10 @@ export function renderMarkdown(report: AuditReport): string {
     lines.push(`| ${code(page.url)} | ${page.status || 'error'} | ${page.words} | ${page.ms} | ${page.title ? code(page.title) : ''} |`);
   }
 
+  lines.push('');
+  if (isShopifyReport(report)) lines.push(...shopSeoNote());
+
   lines.push(
-    '',
     '## What this does not cover',
     '',
     'This reads the raw HTML a crawler receives, without running JavaScript. It does not measure rankings, traffic, backlinks, content quality or Core Web Vitals. The score reflects technical foundations only and does not predict rankings.',
