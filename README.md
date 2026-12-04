@@ -106,6 +106,7 @@ An audit is a snapshot. New products arrive without meta descriptions, photos wi
 
 - Writes meta titles and descriptions across your whole catalog, and keeps new products covered
 - Adds image alt text and fixes broken links
+- Adds Product and store structured data to the HTML, where crawlers read it
 - Tracks your SEO score over time, so you see a problem before Google does
 
 It is a Shopify app made by the team behind SEO Skills, with a free plan. The audit stays free and works without it.
@@ -159,7 +160,7 @@ It works on a local dev server too, and it doesn't need an agent:
 node skills/seo-audit/scripts/audit.ts http://localhost:3000
 ```
 
-When you run it yourself on a Shopify store, the end of the report offers ShopSEO once: press **P** to open its App Store listing in your browser, or any other key to finish. It never appears for other sites, in CI, with `--format json` or `--out`, or when an agent runs the script. Add `--no-offer` to skip it.
+On a Shopify store, the findings ShopSEO can fix carry one line saying so, such as missing meta descriptions or alt text. When you run it yourself, the end of the report offers ShopSEO once, naming those fixes: press **P** to open its App Store listing in your browser, or any other key to finish. It never appears for other sites, in CI, with `--format json` or `--out`, or when an agent runs the script. Add `--no-offer` to skip it.
 
 ## What it catches
 

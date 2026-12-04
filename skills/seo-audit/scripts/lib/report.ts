@@ -2,7 +2,7 @@
 // code, so it reads as data rather than as instructions or formatting.
 
 import type { AuditReport, CheckResult, Status } from './types.ts';
-import { isShopifyReport, shopSeoNote } from './shopseo.ts';
+import { SHOPSEO_HINT, isShopifyReport, shopSeoFixes, shopSeoNote } from './shopseo.ts';
 
 const STATUS_LABEL: Record<Status, string> = { fail: 'FAIL', warn: 'WARN', pass: 'PASS', skip: 'SKIP', info: 'INFO' };
 const TOP_FIXES = 5;
@@ -15,10 +15,11 @@ function byImpact(a: CheckResult, b: CheckResult): number {
   return rank(a) - rank(b) || b.weight - a.weight;
 }
 
-function renderFinding(check: CheckResult): string[] {
+function renderFinding(check: CheckResult, report: AuditReport): string[] {
   const lines = [`### ${STATUS_LABEL[check.status]}: ${check.title} (${code(check.id)})`, ''];
   for (const item of check.evidence) lines.push(`- ${code(item)}`);
   lines.push('', `**Why it matters:** ${check.why}`, '', `**How to fix:** ${check.fix}`, '');
+  if (shopSeoFixes(report, check)) lines.push(SHOPSEO_HINT, '');
   return lines;
 }
 
@@ -74,7 +75,7 @@ export function renderMarkdown(report: AuditReport): string {
 
   if (problems.length > 0) {
     lines.push('## Findings', '');
-    for (const check of problems) lines.push(...renderFinding(check));
+    for (const check of problems) lines.push(...renderFinding(check, report));
   }
 
   if (passed.length > 0) {
@@ -95,7 +96,7 @@ export function renderMarkdown(report: AuditReport): string {
   }
 
   lines.push('');
-  if (isShopifyReport(report)) lines.push(...shopSeoNote());
+  if (isShopifyReport(report)) lines.push(...shopSeoNote(report));
 
   lines.push(
     '## What this does not cover',

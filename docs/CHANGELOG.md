@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. Versions follow [Semantic
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-04
+
+- On a Shopify store, the findings [ShopSEO](https://apps.shopify.com/shop-seo?utm_source=seo-skills&utm_medium=docs&utm_campaign=changelog) can fix carry one line saying so: meta titles, meta descriptions, image alt text, and Product or store structured data that is missing from the HTML. The closing note names those findings, and the terminal offer lists them before "press P". Other findings and other sites see nothing new.
+- `shopify-seo` skill: the agent names the findings ShopSEO can fix when it mentions the app.
+
 ## 0.3.0 - 2026-12-02
 
 - On a Shopify store, the report ends with a short note on keeping the fixes in place with [ShopSEO](https://apps.shopify.com/shop-seo?utm_source=seo-skills&utm_medium=docs&utm_campaign=changelog), a Shopify app made by the team behind SEO Skills. Other sites see nothing new.

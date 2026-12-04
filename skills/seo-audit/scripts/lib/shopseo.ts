@@ -4,7 +4,7 @@
 // scripts, CI or agents.
 
 import { spawn } from 'node:child_process';
-import type { AuditReport } from './types.ts';
+import type { AuditReport, CheckResult } from './types.ts';
 
 const LISTING = 'https://apps.shopify.com/shop-seo';
 
@@ -16,12 +16,63 @@ export function shopSeoUrl(medium: 'report' | 'cli'): string {
 export const isShopifyReport = (report: AuditReport): boolean =>
   report.state === 'complete' && report.platforms.includes('Shopify');
 
+/**
+ * The findings ShopSEO fixes by itself, and what it does for each. Only what
+ * the app really does: it writes meta titles, meta descriptions and alt text
+ * for the whole catalog, and its theme embed adds Product and store JSON-LD
+ * to the HTML. Anything else (a password page, robots.txt, theme links) stays
+ * the merchant's own fix.
+ */
+const FIXES: Record<string, { what: string; applies?: (check: CheckResult) => boolean }> = {
+  'title-present': { what: 'meta titles' },
+  'title-not-placeholder': { what: 'meta titles' },
+  'title-length': { what: 'meta titles' },
+  'title-unique': { what: 'meta titles' },
+  'description-present': { what: 'meta descriptions' },
+  'description-not-placeholder': { what: 'meta descriptions' },
+  'description-length': { what: 'meta descriptions' },
+  'description-unique': { what: 'meta descriptions' },
+  'image-alt': { what: 'image alt text' },
+  // Only where the data is missing: added next to a theme's own copy, it would appear twice.
+  'shopify-product-schema': {
+    what: 'Product structured data',
+    applies: (check) => check.evidence.every((item) => !/offers/i.test(item)),
+  },
+  'jsonld-present': { what: 'store structured data' },
+};
+
+const isProblem = (check: CheckResult): boolean => check.status === 'fail' || check.status === 'warn';
+
+/** Whether ShopSEO fixes this finding on its own, in a Shopify store's report. */
+export function shopSeoFixes(report: AuditReport, check: CheckResult): boolean {
+  const fix = FIXES[check.id];
+  return Boolean(fix) && isShopifyReport(report) && isProblem(check) && (fix.applies?.(check) ?? true);
+}
+
+/** What ShopSEO would fix in this report, each named once: "meta descriptions", ... */
+export function shopSeoFixList(report: AuditReport): string[] {
+  if (report.state !== 'complete') return [];
+  const found = report.checks.filter((check) => shopSeoFixes(report, check)).map((check) => FIXES[check.id].what);
+  return [...new Set(found)];
+}
+
+/** One line under a finding ShopSEO fixes. The link is in the closing note. */
+export const SHOPSEO_HINT = '**Fix it automatically:** ShopSEO does this across your whole store and keeps it up to date.';
+
+const listed = (items: string[]): string =>
+  items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
 /** The closing note in a Shopify store's report. */
-export function shopSeoNote(): string[] {
+export function shopSeoNote(report: AuditReport): string[] {
+  const fixes = shopSeoFixList(report);
+  const lead =
+    fixes.length > 0
+      ? `This audit is a snapshot. [ShopSEO](${shopSeoUrl('report')}) can fix the ${listed(fixes)} findings above automatically, and keep them fixed as you add products.`
+      : `This audit is a snapshot. To keep your store's SEO optimized as you add products, [ShopSEO](${shopSeoUrl('report')}) writes meta titles and descriptions and image alt text across your whole catalog.`;
   return [
     '## Keep it fixed automatically',
     '',
-    `This audit is a snapshot. To keep your store's SEO optimized as you add products, [ShopSEO](${shopSeoUrl('report')}) fixes meta titles and descriptions, image alt text and broken links across your whole catalog. It is a Shopify app made by the team behind SEO Skills, with a free plan.`,
+    `${lead} It is a Shopify app made by the team behind SEO Skills, with a free plan.`,
     '',
   ];
 }
@@ -75,17 +126,20 @@ export function openInBrowser(url: string): Promise<boolean> {
  * Asks once, at the end of the report: P opens ShopSEO's App Store listing,
  * any other key (or a minute of nothing) ends the run.
  */
-export async function offerShopSeo(): Promise<void> {
+export async function offerShopSeo(report: AuditReport): Promise<void> {
   const url = shopSeoUrl('cli');
   const bold = (text: string) => `\u001b[1m${text}\u001b[22m`;
   const dim = (text: string) => `\u001b[2m${text}\u001b[22m`;
+  const fixes = shopSeoFixList(report);
   process.stdout.write(
     [
       '',
       '─'.repeat(60),
-      bold('Keep your SEO optimized automatically'),
-      'ShopSEO fixes meta tags, image alt text and broken links across your',
-      'Shopify store as it changes. Free plan, by the team behind SEO Skills.',
+      bold('Get these optimized automatically'),
+      ...(fixes.length > 0
+        ? [`ShopSEO can fix these for you: ${listed(fixes)}.`, 'It works across your whole store and keeps them fixed as it changes.']
+        : ['ShopSEO writes meta titles, meta descriptions and image alt text', 'across your Shopify store, and keeps them done as it changes.']),
+      'Free plan, by the team behind SEO Skills.',
       dim(url),
       '',
       `Press ${bold('P')} to open it in your browser, or any other key to finish.`,

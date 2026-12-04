@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { clean, normalizeInput, runAudit } from '../skills/seo-audit/scripts/lib/run.ts';
 import { renderMarkdown } from '../skills/seo-audit/scripts/lib/report.ts';
-import { shouldOffer } from '../skills/seo-audit/scripts/lib/shopseo.ts';
+import { shopSeoFixList, shopSeoFixes, shouldOffer } from '../skills/seo-audit/scripts/lib/shopseo.ts';
 import { CATEGORIES, CHECKS } from '../skills/seo-audit/scripts/lib/checks.ts';
 import { gradeFor, scoreResults } from '../skills/seo-audit/scripts/lib/score.ts';
 import type { CompleteReport, ScorableResult } from '../skills/seo-audit/scripts/lib/types.ts';
@@ -457,6 +457,30 @@ test('a Shopify report ends with a note on keeping it fixed, and other reports d
   assert.match(shopify, /## Keep it fixed automatically/);
   assert.match(shopify, /https:\/\/apps\.shopify\.com\/shop-seo\?utm_source=seo-skills&utm_medium=report/);
   assert.doesNotMatch(renderMarkdown(await audit('good')), /shop-seo/);
+});
+
+test('a Shopify report marks the findings ShopSEO fixes, and only those', async () => {
+  const report = await audit('shopify');
+  // The fixture has no meta descriptions and a product without Product data in the HTML.
+  assert.ok(shopSeoFixes(report, find(report, 'description-present')));
+  assert.ok(shopSeoFixes(report, find(report, 'shopify-product-schema')));
+  // Theme links and robots.txt are the merchant's own fixes.
+  assert.ok(!shopSeoFixes(report, find(report, 'shopify-product-links')));
+  assert.ok(!shopSeoFixes(report, find(report, 'shopify-robots-defaults')));
+  const fixes = shopSeoFixList(report);
+  assert.ok(fixes.includes('meta descriptions') && fixes.includes('Product structured data'));
+  assert.equal(new Set(fixes).size, fixes.length, 'each fix is named once');
+
+  const markdown = renderMarkdown(report);
+  const hints = markdown.match(/\*\*Fix it automatically:\*\*/g) ?? [];
+  assert.equal(hints.length, report.checks.filter((check) => shopSeoFixes(report, check)).length);
+  assert.match(markdown, /can fix the .*meta descriptions.* findings above automatically/);
+  // The hint carries no link: the one link is in the closing note.
+  assert.equal((markdown.match(/apps\.shopify\.com\/shop-seo/g) ?? []).length, 1);
+
+  const other = await audit('good');
+  assert.deepEqual(shopSeoFixList(other), []);
+  assert.doesNotMatch(renderMarkdown(other), /Fix it automatically/);
 });
 
 test('ShopSEO is offered only to a person at a terminal looking at a Shopify store', async () => {

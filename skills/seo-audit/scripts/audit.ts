@@ -83,7 +83,7 @@ if (values.out) {
 
 // A person at a terminal auditing a Shopify store is offered ShopSEO once.
 if (shouldOffer(report, { format: values.format, out: values.out, noOffer: values['no-offer'] })) {
-  await offerShopSeo();
+  await offerShopSeo(report);
 }
 
 if (report.state === 'unreachable') process.exitCode = 2;
